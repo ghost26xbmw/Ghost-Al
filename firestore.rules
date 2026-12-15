@@ -1,0 +1,322 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && isValidId(userId)
+        && request.auth.uid == userId;
+    }
+
+    function isValidSpeedMode(mode) {
+      return mode in ['fast', 'deep', 'auto'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'defaultSpeedMode', 'pinEnabled', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'photoUrl', 'defaultSpeedMode', 'pinEnabled', 'pinHash', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 320
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 1000))
+        && isValidSpeedMode(data.defaultSpeedMode)
+        && data.pinEnabled is bool
+        && (!('pinHash' in data) || (data.pinHash is string && data.pinHash.size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatSession(data, userId, chatId) {
+      return data.keys().hasAll(['id', 'ownerId', 'title', 'pinned', 'lastMode', 'messageCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'title', 'pinned', 'projectId', 'personaId', 'lastMode', 'messageCount', 'createdAt', 'updatedAt'])
+        && isValidId(data.id) && data.id == chatId
+        && isValidId(data.ownerId) && data.ownerId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.pinned is bool
+        && (!('projectId' in data) || (data.projectId is string && data.projectId.size() <= 128))
+        && (!('personaId' in data) || (data.personaId is string && data.personaId.size() <= 128))
+        && isValidSpeedMode(data.lastMode)
+        && data.messageCount is int && data.messageCount >= 0 && data.messageCount <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data, userId, messageId) {
+      return data.keys().hasAll(['id', 'ownerId', 'role', 'content', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'role', 'content', 'modelUsed', 'speedMode', 'citations', 'createdAt'])
+        && isValidId(data.id) && data.id == messageId
+        && isValidId(data.ownerId) && data.ownerId == userId
+        && data.role in ['user', 'assistant']
+        && data.content is string && data.content.size() <= 50000
+        && (!('modelUsed' in data) || (data.modelUsed is string && data.modelUsed.size() <= 80))
+        && (!('speedMode' in data) || isValidSpeedMode(data.speedMode))
+        && (!('citations' in data) || (data.citations is list && data.citations.size() <= 15 && (data.citations.size() == 0 || data.citations[0] is map)))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidProject(data, userId, projectId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'description', 'instructions', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'description', 'instructions', 'createdAt', 'updatedAt'])
+        && isValidId(data.id) && data.id == projectId
+        && isValidId(data.ownerId) && data.ownerId == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.description is string && data.description.size() <= 500
+        && data.instructions is string && data.instructions.size() <= 4000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMemoryItem(data, userId, memoryId) {
+      return data.keys().hasAll(['id', 'ownerId', 'category', 'content', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'category', 'content', 'createdAt', 'updatedAt'])
+        && isValidId(data.id) && data.id == memoryId
+        && isValidId(data.ownerId) && data.ownerId == userId
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 40
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomPersona(data, userId, personaId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'role', 'systemPrompt', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'role', 'systemPrompt', 'createdAt'])
+        && isValidId(data.id) && data.id == personaId
+        && isValidId(data.ownerId) && data.ownerId == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.role is string && data.role.size() >= 1 && data.role.size() <= 80
+        && data.systemPrompt is string && data.systemPrompt.size() >= 1 && data.systemPrompt.size() <= 4000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPromptTemplate(data, userId, promptId) {
+      return data.keys().hasAll(['id', 'ownerId', 'title', 'category', 'body', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'title', 'category', 'body', 'createdAt'])
+        && isValidId(data.id) && data.id == promptId
+        && isValidId(data.ownerId) && data.ownerId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 40
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 4000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidStudioAsset(data, userId, assetId) {
+      return data.keys().hasAll(['id', 'ownerId', 'kind', 'title', 'prompt', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'kind', 'title', 'prompt', 'aspectRatio', 'style', 'summary', 'createdAt'])
+        && isValidId(data.id) && data.id == assetId
+        && isValidId(data.ownerId) && data.ownerId == userId
+        && data.kind in ['image', 'video', 'creator']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 2000
+        && (!('aspectRatio' in data) || (data.aspectRatio is string && data.aspectRatio.size() <= 16))
+        && (!('style' in data) || (data.style is string && data.style.size() <= 60))
+        && (!('summary' in data) || (data.summary is string && data.summary.size() <= 16000))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidQuotaId(quotaId) {
+      return quotaId is string
+        && quotaId.size() >= 15
+        && quotaId.size() <= 32
+        && quotaId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}_(chat|image|video|voice|code|creator)$');
+    }
+
+    // Private User Profile (PII isolated under /private/profile)
+    match /users/{userId}/private/profile {
+      allow get: if isVerifiedOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'defaultSpeedMode', 'pinEnabled', 'pinHash', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId);
+    }
+
+    // Persisted Chat Sessions
+    match /users/{userId}/chats/{chatId} {
+      allow get: if isVerifiedOwner(userId);
+      allow list: if isSignedIn() && request.auth.token.email_verified == true && request.auth.uid == userId && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(chatId)
+        && isValidChatSession(incoming(), userId, chatId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(chatId)
+        && isValidChatSession(incoming(), userId, chatId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['pinned', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['projectId', 'personaId', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'lastMode', 'messageCount', 'updatedAt'])
+        );
+      allow delete: if isVerifiedOwner(userId) && isValidId(chatId);
+
+      // Chat Messages subcollection (Master Gate checks parent chat ownership)
+      match /messages/{messageId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(chatId) && isValidId(messageId);
+        allow list: if isSignedIn() && request.auth.token.email_verified == true && request.auth.uid == userId && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(chatId)
+          && isValidId(messageId)
+          && isValidChatMessage(incoming(), userId, messageId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId)/chats/$(chatId))
+          && get(/databases/$(database)/documents/users/$(userId)/chats/$(chatId)).data.ownerId == request.auth.uid;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(chatId)
+          && isValidId(messageId)
+          && isValidChatMessage(incoming(), userId, messageId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().role == existing().role
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['content', 'modelUsed', 'speedMode', 'citations'])
+          && exists(/databases/$(database)/documents/users/$(userId)/chats/$(chatId))
+          && get(/databases/$(database)/documents/users/$(userId)/chats/$(chatId)).data.ownerId == request.auth.uid;
+        allow delete: if isVerifiedOwner(userId) && isValidId(chatId) && isValidId(messageId);
+      }
+    }
+
+    // Projects
+    match /users/{userId}/projects/{projectId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(projectId);
+      allow list: if isSignedIn() && request.auth.token.email_verified == true && request.auth.uid == userId && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(projectId)
+        && isValidProject(incoming(), userId, projectId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(projectId)
+        && isValidProject(incoming(), userId, projectId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'instructions', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(projectId);
+    }
+
+    // Long-Term Memories
+    match /users/{userId}/memories/{memoryId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(memoryId);
+      allow list: if isSignedIn() && request.auth.token.email_verified == true && request.auth.uid == userId && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(memoryId)
+        && isValidMemoryItem(incoming(), userId, memoryId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(memoryId)
+        && isValidMemoryItem(incoming(), userId, memoryId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['category', 'content', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(memoryId);
+    }
+
+    // Custom Personas
+    match /users/{userId}/personas/{personaId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(personaId);
+      allow list: if isSignedIn() && request.auth.token.email_verified == true && request.auth.uid == userId && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(personaId)
+        && isValidCustomPersona(incoming(), userId, personaId)
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(personaId)
+        && isValidCustomPersona(incoming(), userId, personaId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'role', 'systemPrompt']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(personaId);
+    }
+
+    // Prompt Templates
+    match /users/{userId}/prompts/{promptId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(promptId);
+      allow list: if isSignedIn() && request.auth.token.email_verified == true && request.auth.uid == userId && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(promptId)
+        && isValidPromptTemplate(incoming(), userId, promptId)
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(promptId)
+        && isValidPromptTemplate(incoming(), userId, promptId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'body']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(promptId);
+    }
+
+    // Studio Assets
+    match /users/{userId}/studioAssets/{assetId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(assetId);
+      allow list: if isSignedIn() && request.auth.token.email_verified == true && request.auth.uid == userId && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(assetId)
+        && isValidStudioAsset(incoming(), userId, assetId)
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(assetId)
+        && isValidStudioAsset(incoming(), userId, assetId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().kind == existing().kind
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'summary']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(assetId);
+    }
+
+    // Strict Launch Rules (deploy ONLY after runtime Admin / ADC Firestore access is verified):
+    // Server Admin credentials bypass rules cleanly, while clients are strictly blocked from writing quotas or rateWindows.
+    match /globalQuotas/{quotaId} {
+      allow read, write: if false;
+    }
+
+    match /users/{userId}/quotas/{quotaId} {
+      allow get: if isVerifiedOwner(userId) && isValidQuotaId(quotaId);
+      allow list, write: if false;
+    }
+
+    match /users/{userId}/rateWindows/{windowId} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Deep dark background -->
+    <path
+        android:fillColor="#0A0A0F"
+        android:pathData="M0,0h108v108h-108z" />
+
+    <!-- Subtle red aura behind the ghost silhouette -->
+    <path
+        android:fillAlpha="0.18"
+        android:fillColor="#991B1B"
+        android:pathData="M54,50m-36,0a36,36 0,1 1,72 0a36,36 0,1 1,-72 0" />
+    <path
+        android:fillAlpha="0.22"
+        android:fillColor="#DC2626"
+        android:pathData="M54,49m-24,0a24,24 0,1 1,48 0a24,24 0,1 1,-48 0" />
+
+    <!-- Minimalist jet-black ghost with softly wavy bottom edge -->
+    <path
+        android:fillColor="#040406"
+        android:pathData="M54,23C38.5,23 27,34.5 27,50C27,60 24.5,67 22,72C25.2,76 30.8,76.8 36.2,74.4C41,72.2 45.8,80.2 51,81.4C56.8,82.8 61.8,77.6 67.8,75.6C73.8,73.6 80.8,77.2 86,73.2C82.8,66.8 81,59.4 81,50C81,34.5 69.5,23 54,23Z" />
+
+    <!-- Subtle blood-red eye aura -->
+    <path
+        android:fillAlpha="0.35"
+        android:fillColor="#DC2626"
+        android:pathData="M43.5,50m-8.5,0a8.5,8.5 0,1 1,17 0a8.5,8.5 0,1 1,-17 0" />
+    <path
+        android:fillAlpha="0.35"
+        android:fillColor="#DC2626"
+        android:pathData="M64.5,50m-8.5,0a8.5,8.5 0,1 1,17 0a8.5,8.5 0,1 1,-17 0" />
+
+    <!-- Intense blood-red glowing eyes -->
+    <path
+        android:fillColor="#FF1E1E"
+        android:pathData="M38.2,48C41.8,48.4 45.1,49.6 47.1,51.6C44.7,53.2 41,53.2 38.6,51.2C37.8,50.2 37.6,49 38.2,48Z" />
+    <path
+        android:fillColor="#FF1E1E"
+        android:pathData="M69.8,48C66.2,48.4 62.9,49.6 60.9,51.6C63.3,53.2 67,53.2 69.4,51.2C70.2,50.2 70.4,49 69.8,48Z" />
+</vector>

@@ -1,0 +1,11 @@
+{
+  "name": "@GHOST AI",
+  "description": "Ghost AI is your fast, intelligent voice assistant. Talk naturally, get instant answers, and let Ghost work quietly in the shadows while you get things done.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

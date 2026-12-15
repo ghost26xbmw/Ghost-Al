@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ghost AI</string>
+    <string name="app_description">Ghost AI is your fast, intelligent voice assistant. Talk naturally, get instant answers, and let Ghost work quietly in the shadows while you get things done.</string>
+    <string name="assistant_service_label">Ghost AI Asistan</string>
+    <string name="live_voice_channel_name">Canlı Konuşma Oturumu</string>
+    <string name="live_voice_channel_desc">Eller serbest canlı sesli sohbet aktifken kalıcı bildirim gösterir.</string>
+</resources>

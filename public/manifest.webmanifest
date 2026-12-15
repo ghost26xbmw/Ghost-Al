@@ -1,0 +1,63 @@
+{
+  "id": "/",
+  "name": "@GHOST AI",
+  "short_name": "GHOST AI",
+  "description": "Ghost AI is your fast, intelligent voice assistant. Talk naturally, get instant answers, and let Ghost work quietly in the shadows while you get things done.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0A0F",
+  "theme_color": "#0A0A0F",
+  "categories": ["productivity", "utilities", "developer"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New Chat",
+      "short_name": "New Chat",
+      "description": "Start a new @GHOST AI conversation",
+      "url": "/?action=new-chat",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Ghost Mode",
+      "short_name": "Ghost Mode",
+      "description": "Open an ephemeral private Ghost Mode chat",
+      "url": "/?action=ghost",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Voice Mode",
+      "short_name": "Voice",
+      "description": "Launch real-time Gemini Live voice conversation",
+      "url": "/?action=voice",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Image Studio",
+      "short_name": "Image",
+      "description": "Create and edit visuals in Image Studio",
+      "url": "/?action=image",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

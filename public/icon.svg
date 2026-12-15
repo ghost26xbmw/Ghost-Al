@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="redAura" cx="50%" cy="44%" r="36%">
+      <stop offset="0%" stop-color="#DC2626" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#991B1B" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0A0A0F" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="eyeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF3B3B"/>
+      <stop offset="55%" stop-color="#DC2626"/>
+      <stop offset="100%" stop-color="#7F1D1D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0A0A0F"/>
+  <rect width="512" height="512" rx="112" fill="url(#redAura)"/>
+  <path d="M256 98C178 98 118 158 118 236C118 286 105 322 92 346C108 366 135 370 162 358C186 347 210 388 236 394C266 401 292 374 322 364C352 354 388 372 414 352C398 320 394 282 394 236C394 158 334 98 256 98Z" fill="#040406"/>
+  <circle cx="206" cy="236" r="42" fill="url(#eyeGlow)"/>
+  <circle cx="306" cy="236" r="42" fill="url(#eyeGlow)"/>
+  <path d="M180 226C198 228 214 234 224 244C212 252 194 252 182 242C178 237 177 231 180 226Z" fill="#FF1E1E"/>
+  <path d="M332 226C314 228 298 234 288 244C300 252 318 252 330 242C334 237 335 231 332 226Z" fill="#FF1E1E"/>
+</svg>
